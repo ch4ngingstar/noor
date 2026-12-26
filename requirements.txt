@@ -1,0 +1,15 @@
+earthengine-api
+pandas
+pyarrow
+numpy
+scikit-learn
+lightgbm
+xgboost
+shap
+matplotlib
+plotly
+streamlit
+pyyaml
+hijridate
+requests
+pytest

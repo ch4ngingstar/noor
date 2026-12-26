@@ -1,0 +1,101 @@
+# NOOR configuration. Every threshold used anywhere in the pipeline lives here.
+
+gee:
+  project: "REPLACE_WITH_YOUR_PROJECT"
+  vnp46a2: "NASA/VIIRS/002/VNP46A2"
+  merra2_aer: "NASA/GSFC/MERRA/aer/2"
+  era5_daily: "ECMWF/ERA5_LAND/DAILY_AGGR"
+  ghsl_built: "JRC/GHSL/P2023A/GHS_BUILT_S/2020"
+  ghsl_pop: "JRC/GHSL/P2023A/GHS_POP/2020"
+  workers: 4            # parallel month requests
+
+period:
+  start: "2012-04-01"   # VNP46A2 starts 2012-01-19; first 2 months feed the pixel baseline
+  end: "2026-10-08"
+
+time:
+  utc_offset_hours: 3
+  overpass_local: "01:30"   # Suomi-NPP ascending node; 22:30 UTC of night_id
+
+masks:
+  mask_year: 2019            # year used for "historically lit" and "points" masks
+  built_frac_min: 0.05       # GHSL built-up share of a 500 m pixel to count as settlement
+  hist_lit_min: 1.0          # nW/cm2/sr, median radiance in mask_year
+  point_rad_min: 40.0        # very bright pixels ...
+  point_built_max: 0.02      # ... outside settlements = flares / industry
+  point_buffer_m: 1500       # removes the glow around flares
+  baseline_months: 2         # pixel baseline = median of clean nights in previous N months
+  baseline_min: 0.5          # pixels with weaker baseline are ignored in the ratio histogram
+
+histogram:                   # histogram of log2(tonight / baseline) over clear web pixels
+  lo: -6.0
+  hi: 3.0
+  n_bins: 36                 # 0.25 log2 units per bin
+
+qc:
+  min_clear_frac: 0.6        # below this the governorate-night is "Unobservable"
+  min_pixels: 20
+
+labels:
+  min_affected_share: 0.25   # >= 25 % of grid-lit area dark  => Outage
+  dark_log2: -1.0            # a pixel is "dark" if it lost > 50 % of its baseline
+  negative_buffer_days: 2
+
+splits:
+  train_end: "2022-12-31"
+  val_end: "2024-12-31"      # test = everything after (2025-2026), real labels only
+
+stage1:
+  quantiles: [0.1, 0.5, 0.9]
+  n_estimators: 600
+  learning_rate: 0.03
+  num_leaves: 31
+
+synthetic:
+  nights_per_split: {train: 1500, val: 400, test: 400}
+  k_range: [0.3, 0.95]       # share of a pixel's light that disappears (generators keep the rest)
+  a_range: [0.05, 1.0]       # share of the governorate's grid-lit area affected
+  patterns: {single: 0.5, zone: 0.3, national: 0.2}
+  seed: 42
+
+# Governorates: id = ISO 3166-2 code (geoBoundaries shapeISO).
+governorates:
+  IQ-BG: {name: Baghdad,       name_ar: بغداد,        zone: Central}
+  IQ-DI: {name: Diyala,        name_ar: ديالى,        zone: Central}
+  IQ-AN: {name: Anbar,         name_ar: الأنبار,      zone: Central}
+  IQ-BB: {name: Babil,         name_ar: بابل,         zone: MidEuphrates}
+  IQ-KA: {name: Karbala,       name_ar: كربلاء,       zone: MidEuphrates}
+  IQ-NA: {name: Najaf,         name_ar: النجف,        zone: MidEuphrates}
+  IQ-QA: {name: Qadisiyah,     name_ar: القادسية,     zone: MidEuphrates}
+  IQ-WA: {name: Wasit,         name_ar: واسط,         zone: MidEuphrates}
+  IQ-BA: {name: Basra,         name_ar: البصرة,       zone: South}
+  IQ-DQ: {name: Dhi Qar,       name_ar: ذي قار,       zone: South}
+  IQ-MA: {name: Maysan,        name_ar: ميسان,        zone: South}
+  IQ-MU: {name: Muthanna,      name_ar: المثنى,       zone: South}
+  IQ-NI: {name: Ninawa,        name_ar: نينوى,        zone: North}
+  IQ-KI: {name: Kirkuk,        name_ar: كركوك,        zone: North}
+  IQ-SD: {name: Salah al-Din,  name_ar: صلاح الدين,   zone: North}
+  IQ-AR: {name: Erbil,         name_ar: أربيل,        zone: Kurdistan}
+  IQ-DA: {name: Duhok,         name_ar: دهوك,         zone: Kurdistan}
+  IQ-SU: {name: Sulaymaniyah,  name_ar: السليمانية,   zone: Kurdistan}
+
+# Which reference groups act as the "control" for each grid zone.
+zone_references:
+  South:        [REF_SOUTH]
+  MidEuphrates: [REF_SOUTH, REF_WEST]
+  Central:      [REF_WEST, REF_SOUTH]
+  North:        [REF_NORTH, REF_WEST]
+  Kurdistan:    [REF_NORTH]
+
+# Reference cities on reliable grids that share Iraq's sky. Iran is excluded (own blackouts).
+reference_cities:
+  REF_KWT_CITY: {group: REF_SOUTH, lat: 29.3350, lon: 47.9800, radius_km: 14}
+  REF_JAHRA:    {group: REF_SOUTH, lat: 29.3375, lon: 47.6581, radius_km: 6}
+  REF_HAFR:     {group: REF_SOUTH, lat: 28.4328, lon: 45.9708, radius_km: 8}
+  REF_ARAR:     {group: REF_WEST,  lat: 30.9753, lon: 41.0381, radius_km: 8}
+  REF_RAFHA:    {group: REF_WEST,  lat: 29.6202, lon: 43.4948, radius_km: 5}
+  REF_TURAIF:   {group: REF_WEST,  lat: 31.6725, lon: 38.6637, radius_km: 5}
+  REF_CIZRE:    {group: REF_NORTH, lat: 37.3276, lon: 42.1903, radius_km: 4}
+  REF_SILOPI:   {group: REF_NORTH, lat: 37.2486, lon: 42.4722, radius_km: 4}
+  REF_NUSAYBIN: {group: REF_NORTH, lat: 37.0752, lon: 41.2153, radius_km: 4}
+  REF_MARDIN:   {group: REF_NORTH, lat: 37.3212, lon: 40.7245, radius_km: 5}

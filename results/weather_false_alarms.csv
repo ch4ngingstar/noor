@@ -1,0 +1,5 @@
+split,normal_nights,false_alarms,false_alarms_on_weather_nights,share,base_rate,lift
+all,69478,122,3,0.0246,0.00102,24.1
+train,51065,33,2,0.0606,0.00078,77.4
+val,9909,39,0,0.0,0.00091,0.0
+test,8504,50,1,0.02,0.00259,7.7

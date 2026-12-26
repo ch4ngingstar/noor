@@ -1,0 +1,7 @@
+# NOOR dashboard theme: matches the presentation (night-time oxblood with signal red).
+[theme]
+base = "dark"
+primaryColor = "#ff3426"
+backgroundColor = "#140406"
+secondaryBackgroundColor = "#22070a"
+textColor = "#f7e8e3"
