@@ -1,6 +1,7 @@
 <h1 align="center">NOOR · نور</h1>
 <p align="center"><i>Can you see Iraq’s power outages from orbit?</i></p>
 <p align="center">
+  <a href="https://github.com/ch4ngingstar/noor/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/ch4ngingstar/noor/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <img alt="NASA Black Marble" src="https://img.shields.io/badge/NASA-Black%20Marble-172338">
   <img alt="18 governorates" src="https://img.shields.io/badge/Iraq-18%20governorates-19756B">
   <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-375B83">
